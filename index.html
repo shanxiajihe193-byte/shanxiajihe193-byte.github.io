@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" id="themeColor" content="#faf7f1" />
+<script>
+  // 夜間模式：晚上 18:00–早上 06:00 自動變暗；系統本身是深色也跟著變暗
+  (function(){
+    var dark = false;
+    try {
+      var h = new Date().getHours();
+      var night = (h >= 18 || h < 6);
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      dark = night || sysDark;
+    } catch (e) { dark = false; }
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    var meta = document.getElementById('themeColor');
+    if (meta) meta.setAttribute('content', dark ? '#171210' : '#faf7f1');
+  })();
+</script>
 <title>山下輯合｜花蓮在地店家實測・吃播日常・生活 Vlog</title>
 <meta name="description" content="山下輯合是從花蓮出發的在地影音頻道：店家實測、吃播日常、生活 Vlog。先自己吃過、走過、驗證過，再跟你說。YouTube、Instagram、Facebook、Threads、抖音同步更新。" />
 <meta property="og:type" content="website" />
@@ -691,6 +707,99 @@
     .reveal.will-rise{transform:none;transition:none}
     .pillar:hover,.scard:hover,.more:hover{transform:none}
   }
+
+  /* ── theme toggle ───────────────────────── */
+  .theme-toggle{
+    flex:none;width:44px;height:44px;margin-left:10px;border:1.5px solid var(--line2);
+    background:var(--paper);color:var(--ink);border-radius:50%;cursor:pointer;padding:0;
+    display:grid;place-items:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    transition:background .15s ease,border-color .15s ease,transform .1s ease;
+  }
+  .theme-toggle:hover{background:var(--bg2);border-color:var(--mustard)}
+  .theme-toggle:active{transform:scale(.94)}
+  .theme-toggle svg{width:20px;height:20px;display:block}
+  .theme-toggle .icon-sun{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+  @media(max-width:860px){
+    .theme-toggle{margin-left:auto}
+    .burger{margin-left:10px}
+  }
+  /* smooth cross-fade only while switching */
+  html.theme-switching body,
+  html.theme-switching body *{
+    transition:background-color .35s ease,color .35s ease,border-color .35s ease !important;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html.theme-switching body,
+    html.theme-switching body *{transition:none !important}
+  }
+
+  /* ── night mode (18:00–06:00 / system dark) ── */
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#171210; --bg2:#2a2019; --paper:#221a15;
+    --ink:#f3e9dc; --ink2:#cdb59f; --ink3:#a98e74;
+    --mustard-d:#e0a83e;
+    --line:#3a2d23; --line2:#54402f;
+    --tint:#1e2a24; --tint2:#2b2118;
+    --shadow:0 14px 36px rgba(0,0,0,.5);
+    --shadow-sm:0 6px 18px rgba(0,0,0,.42);
+  }
+  /* brand red / sage stay as backgrounds; as text on dark they brighten */
+  :root[data-theme="dark"] nav.main a.active,
+  :root[data-theme="dark"] h1 .dot,
+  :root[data-theme="dark"] .tagline em,
+  :root[data-theme="dark"] .sec-head .en,
+  :root[data-theme="dark"] .member .role,
+  :root[data-theme="dark"] .manifesto blockquote em,
+  :root[data-theme="dark"] .vgrid-head a,
+  :root[data-theme="dark"] .more .arr,
+  :root[data-theme="dark"] .poll .p-k,
+  :root[data-theme="dark"] .builder-progress b,
+  :root[data-theme="dark"] .faq summary .q,
+  :root[data-theme="dark"] .faq .a a,
+  :root[data-theme="dark"] .mobile-menu a:last-child,
+  :root[data-theme="dark"] footer h4,
+  :root[data-theme="dark"] footer li a:hover,
+  :root[data-theme="dark"] footer li a:active,
+  :root[data-theme="dark"] footer li a[href^="http"]::after,
+  :root[data-theme="dark"] .foot-bottom a:hover,
+  :root[data-theme="dark"] .hero-meta .plat a:hover,
+  :root[data-theme="dark"] .hero-meta .plat a:active,
+  :root[data-theme="dark"] .chip,
+  :root[data-theme="dark"] .pillar .rep,
+  :root[data-theme="dark"] .poll-opt .o-pct{color:#ef8a70}
+  :root[data-theme="dark"] .kicker,
+  :root[data-theme="dark"] .more .k,
+  :root[data-theme="dark"] .pillar h3 small,
+  :root[data-theme="dark"] .manifesto .m-k,
+  :root[data-theme="dark"] .poll:nth-child(2) .p-k,
+  :root[data-theme="dark"] .poll:nth-child(2) .poll-opt .o-pct,
+  :root[data-theme="dark"] .builder-preview .pv-k,
+  :root[data-theme="dark"] .pv-list li::before{color:#7fc0ad}
+  :root[data-theme="dark"] .kicker::before{background:#7fc0ad}
+  :root[data-theme="dark"] .verify span{border-color:#57a18c;color:#7fc0ad}
+  :root[data-theme="dark"] .poll:nth-child(2) .poll-opt[aria-pressed="true"]{border-color:#57a18c}
+  /* surfaces that keep a light ground in both modes */
+  :root[data-theme="dark"] .marquee{color:#33241a}
+  :root[data-theme="dark"] .marquee b{color:#a83628}
+  :root[data-theme="dark"] .filter-chip[aria-pressed="true"]{
+    background:var(--mustard);color:#33241a;border-color:var(--mustard);
+  }
+  :root[data-theme="dark"] .field legend i,
+  :root[data-theme="dark"] .field>label i,
+  :root[data-theme="dark"] .toast{color:#33241a}
+  :root[data-theme="dark"] .manifesto::after{color:rgba(243,233,220,.05)}
+  :root[data-theme="dark"] .poll-opt .fill{background:linear-gradient(90deg,#4a2c1e,#5c3722)}
+  :root[data-theme="dark"] .poll:nth-child(2) .poll-opt .fill{background:linear-gradient(90deg,#23403a,#2c4f45)}
+  :root[data-theme="dark"] .scard[data-plat="threads"] .s-ic,
+  :root[data-theme="dark"] .scard[data-plat="douyin"] .s-ic{border:1px solid var(--line2)}
+  :root[data-theme="dark"] .hero-collage img,
+  :root[data-theme="dark"] .feature .thumb img,
+  :root[data-theme="dark"] .pillar .ph img,
+  :root[data-theme="dark"] .vthumb img,
+  :root[data-theme="dark"] .scard .s-media img{filter:brightness(.94)}
 </style>
 <!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-TBN98SJMYW"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-TBN98SJMYW');</script></head>
 <body>
@@ -712,6 +821,10 @@
         <a href="#social" data-nav="social">社群整合</a>
         <a class="cta" href="#collab">找我們拍攝</a>
       </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換為深色模式" title="晚上 6 點後自動變暗，點我手動切換">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
+      </button>
       <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu" aria-label="開啟選單">
         <i></i><i></i><i></i>
       </button>
@@ -1360,6 +1473,46 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+  // ── night mode: auto-dark 18:00–06:00 (or system dark), manual toggle wins ──
+  (function(){
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var meta = document.getElementById('themeColor');
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var manual = false;
+    var switchTimer = null;
+
+    function autoTheme(){
+      var h = new Date().getHours();
+      return ((h >= 18 || h < 6) || (mq && mq.matches)) ? 'dark' : 'light';
+    }
+    function apply(theme, animate){
+      if (animate && root.getAttribute('data-theme') !== theme) {
+        root.classList.add('theme-switching');
+        clearTimeout(switchTimer);
+        switchTimer = setTimeout(function(){ root.classList.remove('theme-switching'); }, 420);
+      }
+      root.setAttribute('data-theme', theme);
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#171210' : '#faf7f1');
+      if (btn) btn.setAttribute('aria-label', theme === 'dark' ? '切換為淺色模式' : '切換為深色模式');
+    }
+
+    apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', false);
+
+    if (btn) btn.addEventListener('click', function(){
+      manual = true;
+      apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
+
+    // page left open across 18:00 / 06:00 follows the clock
+    setInterval(function(){ if (!manual) apply(autoTheme(), true); }, 60000);
+    if (mq) {
+      var onSys = function(){ if (!manual) apply(autoTheme(), true); };
+      if (mq.addEventListener) mq.addEventListener('change', onSys);
+      else if (mq.addListener) mq.addListener(onSys);
+    }
+  })();
+
   // marquee: duplicate content for a seamless loop
   (function(){
     var track = document.getElementById('marqueeTrack');
